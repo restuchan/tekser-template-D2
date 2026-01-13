@@ -2,12 +2,16 @@
 require("dotenv").config();
 const express = require("express");
 const bodyParser = require("body-parser");
+const path = require("path");
 const mainRoutes = require("./routes/index");
 
 const app = express();
 const PORT = process.env.APP_PORT || 3000;
 
 // --- MIDDLEWARE ---
+app.set("views", path.join(__dirname, "view")); // <--- TAMBAHKAN INI (Kasih tau nama foldernya 'view')
+app.set("view engine", "ejs");
+// ... sisanya biarkan sama
 app.set("view engine", "ejs");
 //app.use(express.static("public"));
 app.use(bodyParser.urlencoded({ extended: true }));
