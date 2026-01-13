@@ -12,7 +12,12 @@ services:
       MYSQL_PASSWORD: ${DB_PASS}
       MYSQL_ROOT_PASSWORD: rootpassword
     # volumes
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
     # Network
+    networks:
+      - diecast_network
 
   # --- 2. APP SERVICE ---
   app_service:
@@ -30,6 +35,8 @@ services:
     depends_on:
       - db_service
     # Network
+    networks:
+      - diecast_network
 
   # --- 3. NGINX SERVICE ---
   nginx_service:
@@ -41,7 +48,17 @@ services:
     depends_on:
       - app_service
     # Network
+    networks:
+      - diecast_network
     # volumes
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
 
 #--- VOLUMES AND NETWORKS ---
 # tambahkan bagian volumes dan networks di sini
+volumes:
+  mysql_data: # Volume untuk menyimpan data database secara permanen
+
+networks:
+  diecast_network: # Jaringan khusus untuk aplikasi ini
+    driver: bridge  
