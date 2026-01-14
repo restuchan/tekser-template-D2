@@ -129,7 +129,7 @@ router.post('/sell/process', async (req, res) => {
         // 1. Kurangi Stok di Inventory
         await db.query('UPDATE diecast_inventory SET stok = stok - ? WHERE id = ?', [jumlah, id]);
 
-        // 2. Catat ke Tabel sales_logs (Sesuai Laporanmu)
+        // 2. Catat ke Tabel sales_logs 
         // Kolom: diecast_id, jumlah_terjual, total_pendapatan
         await db.query(
             'INSERT INTO sales_logs (diecast_id, jumlah_terjual, total_pendapatan) VALUES (?, ?, ?)', 
@@ -141,6 +141,36 @@ router.post('/sell/process', async (req, res) => {
     } catch (error) {
         console.error('Transaction Error:', error);
         res.status(500).send('Gagal memproses transaksi');
+    }
+});
+
+// --- 6. HALAMAN HISTORY PENJUALAN ---
+router.get('/history', async (req, res) => {
+    try {
+        // Kita join tabel sales_logs dengan diecast_inventory
+        // Biar kita tau ID barang sekian itu namanya apa
+        const sql = `
+            SELECT 
+                sales_logs.id_transaksi,
+                sales_logs.jumlah_terjual,
+                sales_logs.total_pendapatan,
+                sales_logs.tgl_terjual,
+                diecast_inventory.nama_model,
+                diecast_inventory.brand
+            FROM sales_logs
+            JOIN diecast_inventory ON sales_logs.diecast_id = diecast_inventory.id
+            ORDER BY sales_logs.tgl_terjual DESC
+        `;
+        
+        const [rows] = await db.query(sql);
+
+        res.render('history', { 
+            transactions: rows,
+            title: 'Riwayat Penjualan'
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).send('Error loading history');
     }
 });
 
