@@ -9,8 +9,6 @@ const PORT = process.env.APP_PORT || 3000;
 
 // --- MIDDLEWARE ---
 app.set("view engine", "ejs");
-// ... sisanya biarkan sama
-app.set("view engine", "ejs");
 //app.use(express.static("public"));
 app.use(bodyParser.urlencoded({ extended: true }));
 
