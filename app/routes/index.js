@@ -98,4 +98,50 @@ router.get('/delete/:id', async (req, res) => {
     }
 });
 
+// --- 5. FITUR PENJUALAN (TRANSAKSI) ---
+
+// A. Tampilkan Halaman Konfirmasi Jual (GET)
+router.get('/sell/:id', async (req, res) => {
+    const id = req.params.id;
+    try {
+        const [rows] = await db.query('SELECT * FROM diecast_inventory WHERE id = ?', [id]);
+        if (rows.length === 0) return res.status(404).send('Barang tidak ditemukan');
+
+        res.render('sell', { 
+            item: rows[0],
+            title: 'Jual Diecast'
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).send('Error loading page');
+    }
+});
+
+// Proses Transaksi (POST)
+router.post('/sell/process', async (req, res) => {
+    // Ambil data dari form
+    const { id, jumlah, harga_satuan } = req.body;
+    
+    // Hitung total pendapatan
+    const total_pendapatan = parseInt(jumlah) * parseInt(harga_satuan);
+
+    try {
+        // 1. Kurangi Stok di Inventory
+        await db.query('UPDATE diecast_inventory SET stok = stok - ? WHERE id = ?', [jumlah, id]);
+
+        // 2. Catat ke Tabel sales_logs (Sesuai Laporanmu)
+        // Kolom: diecast_id, jumlah_terjual, total_pendapatan
+        await db.query(
+            'INSERT INTO sales_logs (diecast_id, jumlah_terjual, total_pendapatan) VALUES (?, ?, ?)', 
+            [id, jumlah, total_pendapatan]
+        );
+
+        // 3. Balik ke Home
+        res.redirect('/');
+    } catch (error) {
+        console.error('Transaction Error:', error);
+        res.status(500).send('Gagal memproses transaksi');
+    }
+});
+
 module.exports = router;
